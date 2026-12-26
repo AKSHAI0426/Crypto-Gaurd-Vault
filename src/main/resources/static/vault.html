@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Vault - CryptGuard Vault</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="vault-page">
+    <!-- Dashboard Header -->
+    <header class="dashboard-header">
+        <div class="container">
+            <div class="header-left">
+                <a href="/dashboard.html" class="logo">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    <span class="logo-text">CryptGuard Vault</span>
+                </a>
+                <nav class="nav-links">
+                    <a href="/dashboard.html" class="nav-link">Dashboard</a>
+                    <a href="/vault.html" class="nav-link" style="color: var(--color-primary);">Vault</a>
+                </nav>
+            </div>
+            <div class="header-right">
+                <div class="user-menu">
+                    <button class="user-button" id="userMenuButton">
+                        <div class="user-avatar" id="userAvatar">JD</div>
+                        <span class="user-name" id="userName">Loading...</span>
+                        <svg style="width: 16px; height: 16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"/>
+                        </svg>
+                    </button>
+                    <div class="dropdown-menu" id="userDropdown">
+                        <a href="/profile.html" class="dropdown-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                            <span>Profile</span>
+                        </a>
+                        <div class="dropdown-item" id="logoutBtn" style="color: var(--color-error);">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                                <polyline points="16 17 21 12 16 7"/>
+                                <line x1="21" y1="12" x2="9" y2="12"/>
+                            </svg>
+                            <span>Logout</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Vault Toolbar -->
+    <div class="vault-toolbar">
+        <div class="container">
+            <div class="toolbar-content">
+                <div class="search-box">
+                    <div class="input-with-icon">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/>
+                            <path d="m21 21-4.35-4.35"/>
+                        </svg>
+                        <input type="text" id="searchInput" class="form-input" placeholder="Search passwords...">
+                    </div>
+                </div>
+                <select id="categoryFilter" class="form-select category-filter">
+                    <option value="">All Categories</option>
+                    <option value="Email">Email</option>
+                    <option value="Social">Social Media</option>
+                    <option value="Banking">Banking</option>
+                    <option value="Work">Work</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Other">Other</option>
+                </select>
+                <button class="btn btn-primary" id="addPasswordBtn">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    Add Password
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vault Content -->
+    <main class="dashboard-content">
+        <div class="container">
+            <div id="alertMessage" class="alert"></div>
+            <div class="vault-grid" id="vaultGrid">
+                <div class="empty-state">
+                    <div class="spinner"></div>
+                    <p>Loading your passwords...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add/Edit Password Modal -->
+    <div class="modal" id="passwordModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Add Password</h2>
+                <button class="modal-close" id="closeModal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="passwordForm">
+                    <input type="hidden" id="entryId">
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="title">Title *</label>
+                        <input type="text" id="title" class="form-input" placeholder="e.g., Gmail Account" required>
+                        <div id="titleError" class="form-error"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="websiteUrl">Website URL</label>
+                        <input type="url" id="websiteUrl" class="form-input" placeholder="https://example.com">
+                        <div id="websiteUrlError" class="form-error"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="username">Username/Email *</label>
+                        <input type="text" id="username" class="form-input" placeholder="user@example.com" required>
+                        <div id="usernameError" class="form-error"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="entryPassword">Password *</label>
+                        <div class="input-with-icon">
+                            <input type="password" id="entryPassword" class="form-input" placeholder="Enter password" required>
+                            <button type="button" class="input-action" id="toggleEntryPassword">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div id="entryPasswordError" class="form-error"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="category">Category</label>
+                        <select id="category" class="form-select">
+                            <option value="">None</option>
+                            <option value="Email">Email</option>
+                            <option value="Social">Social Media</option>
+                            <option value="Banking">Banking</option>
+                            <option value="Work">Work</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="notes">Notes</label>
+                        <textarea id="notes" class="form-textarea" placeholder="Add any additional notes here..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                <button type="submit" form="passwordForm" class="btn btn-primary" id="saveBtn">Save Password</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Password Modal -->
+    <div class="modal" id="viewModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="viewTitle">Password Details</h2>
+                <button class="modal-close" id="closeViewModal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="viewContent"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" id="deleteBtn">Delete</button>
+                <button type="button" class="btn btn-secondary" id="editBtn">Edit</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/utils.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/crypto.js"></script>
+    <script>
+        // Check authentication
+        if (!localStorage.getItem('accessToken')) {
+            window.location.href = '/login.html';
+        }
+
+        // Load user profile
+        const userProfile = JSON.parse(localStorage.getItem('userProfile') || '{}');
+        document.getElementById('userName').textContent = userProfile.fullName || 'User';
+        
+        const initials = (userProfile.fullName || 'U')
+            .split(' ')
+            .map(n => n[0])
+            .join('')
+            .toUpperCase()
+            .substring(0, 2);
+        document.getElementById('userAvatar').textContent = initials;
+
+        // User menu dropdown
+        document.getElementById('userMenuButton').addEventListener('click', (e) => {
+            e.stopPropagation();
+            document.getElementById('userDropdown').classList.toggle('active');
+        });
+
+        document.addEventListener('click', () => {
+            document.getElementById('userDropdown').classList.remove('active');
+        });
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            try {
+                const refreshToken = localStorage.getItem('refreshToken');
+                await fetch('/api/auth/logout', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('accessToken')}`
+                    },
+                    body: JSON.stringify({ refreshToken })
+                });
+            } catch (error) {
+                console.error('Logout error:', error);
+            } finally {
+                localStorage.clear();
+                sessionStorage.clear();
+                window.location.href = '/login.html';
+            }
+        });
+
+        // Modal management
+        const passwordModal = document.getElementById('passwordModal');
+        const viewModal = document.getElementById('viewModal');
+        
+        document.getElementById('addPasswordBtn').addEventListener('click', () => openAddModal());
+        document.getElementById('closeModal').addEventListener('click', () => closeModal());
+        document.getElementById('cancelBtn').addEventListener('click', () => closeModal());
+        document.getElementById('closeViewModal').addEventListener('click', () => closeViewModal());
+        
+        // Toggle password visibility
+        document.getElementById('toggleEntryPassword').addEventListener('click', () => {
+            const input = document.getElementById('entryPassword');
+            const icon = document.getElementById('toggleEntryPassword').querySelector('svg');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+            } else {
+                input.type = 'password';
+                icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+            }
+        });
+
+        // Form submission
+        document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await savePassword();
+        });
+
+        // Search and filter
+        let searchTimeout;
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                loadVaultEntries();
+            }, 300);
+        });
+
+        document.getElementById('categoryFilter').addEventListener('change', () => {
+            loadVaultEntries();
+        });
+
+        // Load vault entries
+        async function loadVaultEntries() {
+            const searchTerm = document.getElementById('searchInput').value.trim();
+            const category = document.getElementById('categoryFilter').value;
+            
+            try {
+                const token = localStorage.getItem('accessToken');
+                let url = '/api/vault/entries?page=0&size=50&sort=updatedAt,desc';
+                
+                if (searchTerm) url += `&search=${encodeURIComponent(searchTerm)}`;
+                if (category) url += `&category=${encodeURIComponent(category)}`;
+                
+                const response = await fetch(url, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        localStorage.clear();
+                        window.location.href = '/login.html';
+                        return;
+                    }
+                    throw new Error('Failed to load vault entries');
+                }
+
+                const data = await response.json();
+                displayVaultEntries(data.content || []);
+            } catch (error) {
+                console.error('Error loading vault:', error);
+                showAlert('error', 'Failed to load passwords. Please try again.');
+            }
+        }
+
+        function displayVaultEntries(entries) {
+            const vaultGrid = document.getElementById('vaultGrid');
+            
+            if (entries.length === 0) {
+                vaultGrid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                        <h3 class="empty-title">No Passwords Found</h3>
+                        <p class="empty-description">Start securing your passwords by adding your first entry</p>
+                        <button class="btn btn-primary" onclick="openAddModal()">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"/>
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                            </svg>
+                            Add Password
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const categoryColors = {
+                'Email': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                'Social': 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+                'Banking': 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+                'Work': 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+                'Shopping': 'linear-gradient(135deg, #30cfd0 0%, #330867 100%)',
+                'Other': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                'default': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+            };
+
+            vaultGrid.innerHTML = entries.map(entry => {
+                const categoryColor = categoryColors[entry.category] || categoryColors.default;
+                const timeAgo = getTimeAgo(new Date(entry.updatedAt));
+                
+                return `
+                    <div class="vault-entry" onclick="viewEntry(${entry.id})">
+                        <div class="entry-header">
+                            <div class="entry-icon" style="background: ${categoryColor};">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="entry-title">${escapeHtml(entry.title)}</h3>
+                        ${entry.websiteUrl ? `<p class="entry-url">${escapeHtml(getDomain(entry.websiteUrl))}</p>` : '<p class="entry-url" style="color: var(--color-text-tertiary);">No website</p>'}
+                        <div class="entry-field">
+                            <div>
+                                <div class="field-label">Username</div>
+                                <div class="field-value">${escapeHtml(entry.username)}</div>
+                            </div>
+                            <button class="icon-btn" onclick="event.stopPropagation(); copyToClipboard('${escapeHtml(entry.username)}', 'Username')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="entry-footer">
+                            ${entry.category ? `<span class="entry-category">${escapeHtml(entry.category)}</span>` : '<span style="color: var(--color-text-tertiary); font-size: 0.75rem;">No category</span>'}
+                            <span class="entry-date">${timeAgo}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function viewEntry(id) {
+            try {
+                const token = localStorage.getItem('accessToken');
+                const response = await fetch(`/api/vault/entries/${id}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) throw new Error('Failed to load entry');
+
+                const entry = await response.json();
+                const masterPassword = sessionStorage.getItem('masterPassword');
+                
+                // Decrypt password
+                let decryptedPassword = '••••••••••••';
+                try {
+                    if (masterPassword && window.CryptoUtils) {
+                        decryptedPassword = await window.CryptoUtils.decryptPassword(
+                            entry.encryptedPassword,
+                            entry.encryptionIv,
+                            masterPassword
+                        );
+                    }
+                } catch (error) {
+                    console.error('Decryption error:', error);
+                }
+
+                const categoryColor = {
+                    'Email': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                    'Social': 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+                    'Banking': 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+                    'Work': 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+                    'Shopping': 'linear-gradient(135deg, #30cfd0 0%, #330867 100%)',
+                    'default': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+                }[entry.category] || 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+
+                document.getElementById('viewContent').innerHTML = `
+                    <div style="margin-bottom: 1.5rem;">
+                        <div class="entry-icon" style="background: ${categoryColor}; margin-bottom: 1rem;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                        </div>
+                        <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem;">${escapeHtml(entry.title)}</h2>
+                        ${entry.websiteUrl ? `<a href="${escapeHtml(entry.websiteUrl)}" target="_blank" style="color: var(--color-primary); font-size: 0.875rem;">${escapeHtml(entry.websiteUrl)}</a>` : ''}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Username</label>
+                        <div class="entry-field">
+                            <div class="field-value">${escapeHtml(entry.username)}</div>
+                            <button class="icon-btn" onclick="copyToClipboard('${escapeHtml(entry.username)}', 'Username')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div class="entry-field">
+                            <div class="field-value" id="displayPassword" style="font-family: monospace;">••••••••••••</div>
+                            <button class="icon-btn" onclick="toggleViewPassword('${decryptedPassword}')">
+                                <svg id="viewPasswordIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </button>
+                            <button class="icon-btn" onclick="copyToClipboard('${decryptedPassword}', 'Password')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    ${entry.category ? `
+                        <div class="form-group">
+                            <label class="form-label">Category</label>
+                            <span class="badge badge-primary">${escapeHtml(entry.category)}</span>
+                        </div>
+                    ` : ''}
+
+                    ${entry.notes ? `
+                        <div class="form-group">
+                            <label class="form-label">Notes</label>
+                            <div style="padding: 1rem; background: var(--color-bg-tertiary); border-radius: var(--radius-md); color: var(--color-text-secondary);">
+                                ${escapeHtml(entry.notes)}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <div class="form-group">
+                        <label class="form-label">Last Updated</label>
+                        <div style="color: var(--color-text-secondary);">${new Date(entry.updatedAt).toLocaleString()}</div>
+                    </div>
+                `;
+
+                document.getElementById('editBtn').onclick = () => {
+                    closeViewModal();
+                    openEditModal(entry, decryptedPassword);
+                };
+                
+                document.getElementById('deleteBtn').onclick = () => deleteEntry(id);
+
+                viewModal.classList.add('active');
+            } catch (error) {
+                console.error('Error viewing entry:', error);
+                showAlert('error', 'Failed to load password details');
+            }
+        }
+
+        let passwordVisible = false;
+        function toggleViewPassword(password) {
+            const displayEl = document.getElementById('displayPassword');
+            const iconEl = document.getElementById('viewPasswordIcon');
+            
+            passwordVisible = !passwordVisible;
+            
+            if (passwordVisible) {
+                displayEl.textContent = password;
+                iconEl.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+            } else {
+                displayEl.textContent = '••••••••••••';
+                iconEl.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+            }
+        }
+
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = 'Add Password';
+            document.getElementById('passwordForm').reset();
+            document.getElementById('entryId').value = '';
+            passwordModal.classList.add('active');
+        }
+
+        function openEditModal(entry, decryptedPassword) {
+            document.getElementById('modalTitle').textContent = 'Edit Password';
+            document.getElementById('entryId').value = entry.id;
+            document.getElementById('title').value = entry.title;
+            document.getElementById('websiteUrl').value = entry.websiteUrl || '';
+            document.getElementById('username').value = entry.username;
+            document.getElementById('entryPassword').value = decryptedPassword;
+            document.getElementById('category').value = entry.category || '';
+            document.getElementById('notes').value = entry.notes || '';
+            passwordModal.classList.add('active');
+        }
+
+        function closeModal() {
+            passwordModal.classList.remove('active');
+        }
+
+        function closeViewModal() {
+            viewModal.classList.remove('active');
+        }
+
+        async function savePassword() {
+            const entryId = document.getElementById('entryId').value;
+            const title = document.getElementById('title').value.trim();
+            const websiteUrl = document.getElementById('websiteUrl').value.trim();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('entryPassword').value;
+            const category = document.getElementById('category').value;
+            const notes = document.getElementById('notes').value.trim();
+
+            const saveBtn = document.getElementById('saveBtn');
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Saving...';
+
+            try {
+                const masterPassword = sessionStorage.getItem('masterPassword');
+                if (!masterPassword) {
+                    throw new Error('Master password not found. Please log in again.');
+                }
+
+                // Encrypt the password
+                const encrypted = await window.CryptoUtils.encryptPassword(password, masterPassword);
+
+                const payload = {
+                    title,
+                    websiteUrl: websiteUrl || null,
+                    username,
+                    encryptedPassword: encrypted.ciphertext,
+                    encryptionIv: encrypted.iv,
+                    category: category || null,
+                    notes: notes || null
+                };
+
+                const token = localStorage.getItem('accessToken');
+                const url = entryId ? `/api/vault/entries/${entryId}` : '/api/vault/entries';
+                const method = entryId ? 'PUT' : 'POST';
+
+                const response = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.message || 'Failed to save password');
+                }
+
+                showAlert('success', `Password ${entryId ? 'updated' : 'added'} successfully`);
+                closeModal();
+                await loadVaultEntries();
+            } catch (error) {
+                console.error('Save error:', error);
+                showAlert('error', error.message || 'Failed to save password');
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Save Password';
+            }
+        }
+
+        async function deleteEntry(id) {
+            if (!confirm('Are you sure you want to delete this password? This action cannot be undone.')) {
+                return;
+            }
+
+            try {
+                const token = localStorage.getItem('accessToken');
+                const response = await fetch(`/api/vault/entries/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) throw new Error('Failed to delete');
+
+                showAlert('success', 'Password deleted successfully');
+                closeViewModal();
+                await loadVaultEntries();
+            } catch (error) {
+                console.error('Delete error:', error);
+                showAlert('error', 'Failed to delete password');
+            }
+        }
+
+        function copyToClipboard(text, label) {
+            navigator.clipboard.writeText(text).then(() => {
+                showAlert('success', `${label} copied to clipboard`);
+            }).catch(() => {
+                showAlert('error', 'Failed to copy');
+            });
+        }
+
+        function showAlert(type, message) {
+            const alert = document.getElementById('alertMessage');
+            alert.className = 'alert alert-' + type + ' active';
+            alert.innerHTML = `
+                <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    ${type === 'success' 
+                        ? '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>'
+                        : '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>'}
+                </svg>
+                <span>${message}</span>
+            `;
+
+            setTimeout(() => {
+                alert.classList.remove('active');
+            }, 3000);
+        }
+
+        function getTimeAgo(date) {
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            if (diffDays < 30) return `${diffDays}d ago`;
+            return date.toLocaleDateString();
+        }
+
+        function getDomain(url) {
+            try {
+                const urlObj = new URL(url);
+                return urlObj.hostname.replace('www.', '');
+            } catch {
+                return url;
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Load vault on page load
+        loadVaultEntries();
+    </script>
+</body>
+</html>

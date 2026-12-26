@@ -1,0 +1,166 @@
+================================================================================
+           CRYPTGUARD VAULT - MANUAL DATABASE SETUP INSTRUCTIONS
+================================================================================
+
+ISSUE: The automated setup cannot securely handle password input in the current
+       Kiro execution environment.
+
+SOLUTION: Run these commands manually in YOUR OWN PowerShell or Command Prompt.
+
+================================================================================
+METHOD 1: Using PowerShell Script (RECOMMENDED)
+================================================================================
+
+1. Open PowerShell in this directory:
+   
+   cd "c:\Users\Akshai Kannaa\OneDrive\Desktop\Crypto Gaurd Vault"
+
+2. Run the secure setup script:
+   
+   .\setup-database-secure.ps1
+
+3. Enter your MySQL root password when prompted by MySQL CLI
+   (The password will NOT be visible - this is normal and secure)
+
+4. The script will create:
+   - Database: cryptguard_vault
+   - User: cryptguard_app
+   - Password: cryptguard123
+
+5. After successful setup, run:
+   
+   mvn spring-boot:run
+
+================================================================================
+METHOD 2: Using MySQL Command Line Client (ALTERNATIVE)
+================================================================================
+
+1. Open "MySQL 8.0 Command Line Client" from Start menu
+
+2. Enter your MySQL root password
+
+3. Copy and paste these SQL commands:
+
+CREATE DATABASE IF NOT EXISTS cryptguard_vault
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+
+CREATE USER IF NOT EXISTS 'cryptguard_app'@'localhost'
+    IDENTIFIED BY 'cryptguard123';
+
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, INDEX, ALTER, REFERENCES
+    ON cryptguard_vault.*
+    TO 'cryptguard_app'@'localhost';
+
+FLUSH PRIVILEGES;
+
+USE cryptguard_vault;
+
+SELECT 'Setup completed successfully!' AS Status;
+
+4. Type: EXIT
+
+5. Verify the setup by running in PowerShell:
+
+   "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u cryptguard_app -p -D cryptguard_vault -e "SELECT DATABASE();"
+
+   (Enter password: cryptguard123 when prompted)
+
+6. After successful verification, run:
+
+   mvn spring-boot:run
+
+================================================================================
+METHOD 3: Using SQL File (QUICK)
+================================================================================
+
+1. Open PowerShell or Command Prompt in this directory
+
+2. Run this ONE command:
+
+   "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p < setup-database.sql
+
+3. Enter your MySQL root password when prompted
+
+4. After successful setup, run:
+
+   mvn spring-boot:run
+
+================================================================================
+VERIFICATION
+================================================================================
+
+After running any method above, verify the database is ready:
+
+1. Test application user connection:
+
+   "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u cryptguard_app -p -D cryptguard_vault -e "SELECT USER(), DATABASE();"
+
+   Password: cryptguard123
+
+2. Expected output:
+   USER()                       DATABASE()
+   cryptguard_app@localhost     cryptguard_vault
+
+3. If you see the above output, the database is ready!
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+If you get "ERROR 1045 (28000): Access denied for user 'root'":
+  - Your MySQL root password is incorrect
+  - Try resetting your MySQL root password
+
+If you get "ERROR 1396 (HY000): Operation CREATE USER failed":
+  - The user already exists but with a different password
+  - Drop the user first:
+    DROP USER 'cryptguard_app'@'localhost';
+  - Then re-run the CREATE USER command
+
+If you get "ERROR 1007 (HY000): Can't create database; database exists":
+  - The database already exists (this is OK)
+  - Just proceed with creating the user
+
+================================================================================
+CONFIGURATION CHECK
+================================================================================
+
+Your .env file is configured with:
+  DB_URL=jdbc:mysql://localhost:3306/cryptguard_vault?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8
+  DB_USERNAME=cryptguard_app
+  DB_PASSWORD=cryptguard123
+
+These match the database setup above.
+
+================================================================================
+AFTER SETUP - RUN THE APPLICATION
+================================================================================
+
+Once database setup is complete, run:
+
+   mvn clean compile
+
+Then:
+
+   mvn spring-boot:run
+
+Expected successful output:
+  - "Starting CryptGuardVaultApplication"
+  - "HikariPool-1 - Start completed"
+  - "Flyway: Migrating schema `cryptguard_vault` to version V1"
+  - "Flyway: Migrating schema `cryptguard_vault` to version V2"
+  - "Flyway: Successfully applied 2 migrations"
+  - "Tomcat started on port 8080"
+  - "Started CryptGuardVaultApplication in X seconds"
+
+================================================================================
+SECURITY NOTE
+================================================================================
+
+- NEVER commit .env to version control (it's already in .gitignore)
+- NEVER share your MySQL root password
+- The application password (cryptguard123) is for the app user only
+- Change these credentials in production environments
+
+================================================================================

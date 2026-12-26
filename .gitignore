@@ -1,0 +1,114 @@
+# ============================================
+# CryptGuard Vault - Git Ignore
+# ============================================
+
+# Maven Build Output
+target/
+!.mvn/wrapper/maven-wrapper.jar
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+
+# Environment & Secrets (NEVER COMMIT)
+.env
+.env.*
+*.local.properties
+application-local.properties
+application-dev.properties
+application-prod.properties
+*.key
+*.pem
+*.p12
+*.jks
+secrets/
+
+# IDE - IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+.idea_modules/
+
+# IDE - Eclipse
+.settings/
+.project
+.classpath
+.factorypath
+.springBeans
+.sts4-cache/
+
+# IDE - VS Code
+.vscode/
+*.code-workspace
+
+# IDE - NetBeans
+nbproject/private/
+build/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+
+# Operating System
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Logs
+logs/
+*.log
+log/
+*.log.*
+
+# Temporary Files
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.#*
+
+# Node (if any frontend build tools)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# Test Output
+*.class
+*.jar
+*.war
+*.ear
+test-output/
+*.ser
+
+# Database Files (local development)
+*.db
+*.sqlite
+*.sqlite3
+
+# Spring Boot
+spring-boot-devtools.properties
+
+# Backup Files
+*.bak
+*.backup
+*~
+
+# Local Test Files
+ENCRYPTION_TEST.html
+test.html
+*.test.html

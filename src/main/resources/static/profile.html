@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - CryptGuard Vault</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon">🔐</div>
+                <div class="sidebar-logo-text">CryptGuard</div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="/dashboard.html" class="nav-item" data-page="dashboard">
+                    <i>📊</i> Dashboard
+                </a>
+                <a href="/vault.html" class="nav-item" data-page="vault">
+                    <i>🔒</i> Password Vault
+                </a>
+                <a href="/profile.html" class="nav-item active" data-page="profile">
+                    <i>👤</i> Profile
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">Loading...</div>
+                        <div class="user-email" id="userEmail">Loading...</div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" style="width: 100%;" onclick="handleLogout()">
+                    Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <h1 class="page-title">Profile & Settings</h1>
+                <p class="page-subtitle">Manage your account and security settings</p>
+            </div>
+
+            <!-- Profile Card -->
+            <div class="stat-card" style="max-width: 600px;">
+                <h3 style="margin-bottom: 24px; font-size: 20px;">Account Information</h3>
+                
+                <div style="display: flex; align-items: center; margin-bottom: 24px;">
+                    <div class="user-avatar" style="width: 80px; height: 80px; font-size: 32px; margin-right: 24px;" id="profileAvatar">
+                        U
+                    </div>
+                    <div>
+                        <h4 style="font-size: 24px; margin-bottom: 4px;" id="profileName">Loading...</h4>
+                        <p style="color: var(--text-secondary); font-size: 14px;" id="profileEmail">Loading...</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Role</label>
+                    <div style="padding: 12px; background: var(--input-bg); border-radius: 8px;" id="profileRole">
+                        Loading...
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Account Status</label>
+                    <div style="padding: 12px; background: var(--input-bg); border-radius: 8px;">
+                        <span class="category-badge" style="background: rgba(0, 217, 163, 0.15); color: var(--success);" id="profileStatus">
+                            Loading...
+                        </span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Member Since</label>
+                    <div style="padding: 12px; background: var(--input-bg); border-radius: 8px;" id="profileCreated">
+                        Loading...
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Last Updated</label>
+                    <div style="padding: 12px; background: var(--input-bg); border-radius: 8px;" id="profileUpdated">
+                        Loading...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Settings -->
+            <div class="stat-card" style="max-width: 600px; margin-top: 24px;">
+                <h3 style="margin-bottom: 16px; font-size: 20px;">Security</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 24px;">
+                    Your passwords are encrypted with AES-256-GCM using a master key derived from your password.
+                    Only you can decrypt your vault entries.
+                </p>
+                
+                <div class="flex-between" style="margin-bottom: 16px;">
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 4px;">Master Key Status</div>
+                        <div style="font-size: 14px; color: var(--text-secondary);" id="masterKeyStatus">
+                            Checking...
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="clearMasterKeySession()">
+                        Clear Session Key
+                    </button>
+                </div>
+
+                <div style="padding: 16px; background: rgba(108, 99, 255, 0.1); border-radius: 8px; border: 1px solid rgba(108, 99, 255, 0.3);">
+                    <div style="font-weight: 600; margin-bottom: 8px;">🔒 End-to-End Encryption</div>
+                    <p style="font-size: 14px; color: var(--text-secondary); margin: 0;">
+                        All password encryption and decryption happens in your browser. Your master key never leaves your device.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="stat-card" style="max-width: 600px; margin-top: 24px;">
+                <h3 style="margin-bottom: 16px; font-size: 20px;">Actions</h3>
+                
+                <button class="btn btn-danger" style="width: 100%;" onclick="handleLogout()">
+                    🚪 Logout from All Devices
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/utils.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/crypto.js"></script>
+    <script>
+        initPage('profile');
+
+        async function loadProfile() {
+            try {
+                const user = await userAPI.getProfile();
+                
+                // Update profile display
+                const initials = user.fullName
+                    .split(' ')
+                    .map(n => n[0])
+                    .join('')
+                    .toUpperCase()
+                    .substring(0, 2);
+                
+                document.getElementById('profileAvatar').textContent = initials;
+                document.getElementById('profileName').textContent = user.fullName;
+                document.getElementById('profileEmail').textContent = user.email;
+                document.getElementById('profileRole').textContent = user.role;
+                document.getElementById('profileStatus').textContent = user.accountStatus;
+                document.getElementById('profileCreated').textContent = formatDate(user.createdAt);
+                document.getElementById('profileUpdated').textContent = formatDate(user.updatedAt);
+
+                // Check master key status
+                await cryptoManager.initialize();
+                const hasKey = cryptoManager.hasMasterKey();
+                document.getElementById('masterKeyStatus').innerHTML = hasKey
+                    ? '<span style="color: var(--success);">✓ Master key loaded in session</span>'
+                    : '<span style="color: var(--warning);">⚠ Master key not loaded (will prompt when needed)</span>';
+
+            } catch (error) {
+                console.error('Profile load error:', error);
+                showAlert('Failed to load profile', 'error');
+            }
+        }
+
+        function clearMasterKeySession() {
+            cryptoManager.clearMasterKey();
+            document.getElementById('masterKeyStatus').innerHTML = 
+                '<span style="color: var(--warning);">⚠ Master key cleared from session</span>';
+            showAlert('Master key cleared from session', 'success', 2000);
+        }
+
+        // Load profile on page load
+        loadProfile();
+    </script>
+</body>
+</html>

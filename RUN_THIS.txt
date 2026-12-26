@@ -1,0 +1,37 @@
+================================================================================
+                    QUICK START - RUN THESE COMMANDS
+================================================================================
+
+STEP 1: Setup Database (run in PowerShell)
+-------------------------------------------
+
+cd "c:\Users\Akshai Kannaa\OneDrive\Desktop\Crypto Gaurd Vault"
+
+"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p < setup-database.sql
+
+
+STEP 2: Start Application (run in PowerShell)
+----------------------------------------------
+
+mvn spring-boot:run
+
+
+THAT'S IT!
+---------
+
+You'll be prompted for your MySQL root password in STEP 1.
+The password won't be visible when you type it (this is normal and secure).
+
+After STEP 1 completes successfully, STEP 2 will start the application.
+
+================================================================================
+
+ALTERNATIVE: If the above doesn't work, run this PowerShell script:
+
+.\setup-database-secure.ps1
+
+Then:
+
+mvn spring-boot:run
+
+================================================================================
